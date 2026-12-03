@@ -1,4 +1,4 @@
-const CACHE = 'conv-diary-v1';
+const CACHE = 'conv-diary-v2';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -12,6 +12,7 @@ self.addEventListener('activate', e => {
 // ネット優先・オフライン時はキャッシュ（共有時の ?text= 付きURLにも対応）
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).origin !== self.location.origin) return; // 外部（Gmail取り込みなど）は触らない
   e.respondWith(
     fetch(e.request).then(res => {
       const copy = res.clone();

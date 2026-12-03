@@ -75,6 +75,7 @@
 <body>
 <header>
   <h1>会話日記</h1>
+  <button id="syncBtn">更新</button>
   <button id="menuBtn">⋯</button>
 </header>
 
@@ -120,6 +121,13 @@
 <div class="sheet" id="menuSheet">
   <div class="bar"><button class="btn" data-close>← 戻る</button></div>
   <div class="menu">
+    <div class="form" style="padding:0">
+      <label>Gmail自動取り込み用URL</label>
+      <input type="url" id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec?token=…">
+      <div class="note">ChatGPTが「【会話日記】」という件名で送ったメールを、アプリを開いたときに自動で取り込みます。</div>
+      <button class="btn primary" id="syncSave" style="margin-top:10px">保存して今すぐ取り込む</button>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--line);margin:18px 0">
     <button class="btn" id="exportBtn">バックアップを保存（JSONファイル）</button>
     <button class="btn" id="importBtn">バックアップから復元</button>
     <input type="file" id="importFile" accept="application/json" hidden>
@@ -305,7 +313,52 @@ $('importFile').onchange = async ev => {
   }
 })();
 
+
+/* ---------- Gmailからの自動取り込み ---------- */
+const SYNC_KEY = 'convDiary.syncUrl', SEEN_KEY = 'convDiary.seenMail';
+function getSyncUrl(){ try{ return localStorage.getItem(SYNC_KEY) || ''; }catch(e){ return ''; } }
+function getSeen(){ try{ return new Set(JSON.parse(localStorage.getItem(SEEN_KEY)) || []); }catch(e){ return new Set(); } }
+function setSeen(set){ try{ localStorage.setItem(SEEN_KEY, JSON.stringify([...set])); }catch(e){} }
+let syncing = false;
+async function syncMail(manual){
+  const url = getSyncUrl();
+  if(!url){ if(manual) toast('メニュー「⋯」で取り込み用URLを設定してください'); return; }
+  if(syncing) return; syncing = true; $('syncBtn').textContent = '…';
+  try{
+    const res = await fetch(url, {cache:'no-store'});
+    const data = await res.json();
+    if(data.error) throw new Error(data.error);
+    const seen = getSeen(); let added = 0;
+    for(const it of (data.items || [])){
+      if(seen.has(it.id)) continue;
+      seen.add(it.id);
+      const subj = it.subject.replace('【会話日記】','').trim();
+      const text = (subj ? subj + '\n' : '') + it.body.trim();
+      let date = guessDate(text);
+      if(!date){ const d = new Date(it.sent); d.setDate(d.getDate()-1); date = ymd(d); }
+      const st = splitTitle(it.body.trim());
+      const title = subj || st.title;
+      const body = subj ? it.body.trim() : st.body;
+      entries.push({ id: 'm_' + it.id, date, title, body, created: it.sent, mailId: it.id });
+      added++;
+    }
+    setSeen(seen);
+    if(added){ save(); render(); toast(`${added}件の日記を取り込みました`); }
+    else if(manual) toast('新しい日記はありません');
+  }catch(e){
+    if(manual) toast('取り込みに失敗しました。URLを確認してください');
+  }finally{ syncing = false; $('syncBtn').textContent = '更新'; }
+}
+$('syncBtn').onclick = ()=> syncMail(true);
+$('syncUrl').value = getSyncUrl();
+$('syncSave').onclick = ()=>{
+  try{ localStorage.setItem(SYNC_KEY, $('syncUrl').value.trim()); }catch(e){}
+  history.back(); syncMail(true);
+};
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') syncMail(false); });
+
 render();
+syncMail(false);
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
 </body>
