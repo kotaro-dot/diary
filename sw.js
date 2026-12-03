@@ -1,6 +1,6 @@
-const CACHE = 'logue-v2';
+const CACHE = 'logue-v3';
 const FILES = [
-  './', './index.html', './manifest.json',
+  './', './index.html', './manifest.webmanifest',
   './icons/logue-icon-48.png', './icons/logue-icon-192.png', './icons/logue-icon-512.png',
   './icons/logue-maskable-192.png', './icons/logue-maskable-512.png',
   './icons/logue-icon.svg', './icons/logue-splash-glyph.svg'
