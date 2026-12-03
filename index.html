@@ -360,8 +360,12 @@ function cleanBody(body){
   // 1行目が日付だけの行なら本文からは省く（日付は画面に大きく出るため）
   return body.replace(/\r/g,'').replace(/^\s*\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日[^\n]{0,6}\n+/,'').trim();
 }
+/* タイトル先頭の日付（「2026年12月3日（木）｜」など）を外す */
+function stripDate(t){
+  return String(t||'').replace(/^\s*(\d{4}\s*年\s*)?\d{1,2}\s*月\s*\d{1,2}\s*日\s*([（(][^）)]*[）)])?\s*(の日記)?\s*[:：｜|\-－—・\s]*/,'').replace(/^[「『]|[」』]$/g,'').trim();
+}
 function excerpt(e){ return splitOneWord(cleanBody(e.body)).body.replace(/\n+/g,' '); }
-function displayTitle(e){ return e.title && !/^\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日/.test(e.title) ? e.title : firstSentence(e) ; }
+function displayTitle(e){ const t=stripDate(e.title); return t || firstSentence(e); }
 function firstSentence(e){
   const t=excerpt(e); if(!t) return jpDate(e.date);
   const m=t.match(/^(.{4,30}?)[。！？!?]/); if(m) return m[1];
@@ -643,8 +647,7 @@ async function syncMail(manual){
       let date=guessDate((subj?subj+'\n':'')+raw);
       if(!date){ const d=new Date(it.sent); d.setDate(d.getDate()-1); date=ymd(d); }
       const st=splitTitle(raw);
-      const titleIsDate=/^\d{4}\s*年|^\d{1,2}\s*月\s*\d{1,2}\s*日/.test(st.title);
-      entries.push({id:'m_'+it.id,date,title:subj||(titleIsDate?'':st.title),body:subj||titleIsDate?raw:st.body,created:it.sent,mailId:it.id});
+      entries.push({id:'m_'+it.id,date,title:subj||stripDate(st.title),body:subj?raw:st.body,created:it.sent,mailId:it.id});
       added++;
     }
     store.set(SEEN_KEY,[...seen]);
