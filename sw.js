@@ -1,4 +1,4 @@
-const CACHE = 'logue-v1';
+const CACHE = 'logue-v2';
 const FILES = [
   './', './index.html', './manifest.json',
   './icons/logue-icon-48.png', './icons/logue-icon-192.png', './icons/logue-icon-512.png',
@@ -20,7 +20,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   if (new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
-    fetch(e.request).then(res => {
+    // GitHub Pagesは10分間ブラウザに古い版を残すので、毎回サーバーに新しい版がないか確認する
+    fetch(e.request, { cache: 'no-cache' }).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
       return res;
