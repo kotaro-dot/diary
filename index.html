@@ -158,7 +158,7 @@ nav.tabs button.on .pill{background:var(--sky-pale)}
   padding:11px 18px;border-radius:22px;font-size:14px;opacity:0;transition:opacity .25s;z-index:60;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:.95}
 
-/* ---------- スプラッシュ（約1.5秒・1回だけ再生） ---------- */
+/* ---------- スプラッシュ（約3.1秒・1回だけ再生） ---------- */
 #splash{position:fixed;inset:0;z-index:100;background:var(--sky);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
   transition:opacity .3s ease;overflow:hidden}
 #splash.hide{opacity:0;pointer-events:none}
@@ -171,20 +171,20 @@ nav.tabs button.on .pill{background:var(--sky-pale)}
 #splash .dots span{width:8px;height:8px;border-radius:4px;background:#fff}
 #splash .dots span:nth-child(2){opacity:.55}
 #splash .dots span:nth-child(3){opacity:.3}
-#splash .bubble{transform-box:fill-box;transform-origin:30% 90%;animation:sp-bubble 1.5s cubic-bezier(.2,.8,.2,1) both}
-#splash .fold{transform-box:fill-box;transform-origin:50% 50%;animation:sp-fold 1.5s cubic-bezier(.4,0,.2,1) both}
-#splash .l1{transform-box:fill-box;transform-origin:0 50%;animation:sp-l1 1.5s cubic-bezier(.2,.8,.2,1) both}
-#splash .l2{transform-box:fill-box;transform-origin:0 50%;animation:sp-l2 1.5s cubic-bezier(.2,.8,.2,1) both}
-#splash .word{animation:sp-word 1.5s cubic-bezier(.2,.8,.2,1) both}
-#splash .tagline{animation:sp-tag 1.5s cubic-bezier(.2,.8,.2,1) both}
-#splash .loader{animation:sp-load 1.8s ease-out both}
-@keyframes sp-bubble{0%{opacity:0;transform:scale(.86)}27%{opacity:1;transform:scale(1.03)}36%,100%{opacity:1;transform:scale(1)}}
-@keyframes sp-fold{0%,23%{transform:rotate3d(1,1,0,180deg);fill:#FFFFFF}32%{fill:#FFFFFF}33%{fill:#2BC4A4}43%,100%{transform:rotate3d(1,1,0,0deg);fill:#2BC4A4}}
-@keyframes sp-l1{0%,43%{transform:scaleX(0)}67%,100%{transform:scaleX(1)}}
-@keyframes sp-l2{0%,53%{transform:scaleX(0)}73%,100%{transform:scaleX(1)}}
-@keyframes sp-word{0%,67%{opacity:0;transform:translateY(14px)}93%,100%{opacity:1;transform:translateY(0)}}
-@keyframes sp-tag{0%,77%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
-@keyframes sp-load{0%,78%{opacity:0}100%{opacity:1}}
+#splash .bubble{transform-box:fill-box;transform-origin:30% 90%;animation:sp-bubble 3.1s cubic-bezier(.22,1,.36,1) both}
+#splash .fold{transform-box:fill-box;transform-origin:50% 50%;animation:sp-fold 3.1s cubic-bezier(.45,0,.2,1) both}
+#splash .l1{transform-box:fill-box;transform-origin:0 50%;animation:sp-l1 3.1s cubic-bezier(.22,1,.36,1) both}
+#splash .l2{transform-box:fill-box;transform-origin:0 50%;animation:sp-l2 3.1s cubic-bezier(.22,1,.36,1) both}
+#splash .word{animation:sp-word 3.1s cubic-bezier(.22,1,.36,1) both}
+#splash .tagline{animation:sp-tag 3.1s cubic-bezier(.22,1,.36,1) both}
+#splash .loader{animation:sp-load 3.1s ease-out both}
+@keyframes sp-bubble{0%{opacity:0;transform:scale(.86)}22.6%{opacity:1;transform:scale(1.03)}29%,100%{opacity:1;transform:scale(1)}}
+@keyframes sp-fold{0%,21%{transform:rotate3d(1,1,0,180deg);fill:#FFFFFF}29%{fill:#FFFFFF}29.5%{fill:#2BC4A4}37%,100%{transform:rotate3d(1,1,0,0deg);fill:#2BC4A4}}
+@keyframes sp-l1{0%,37%{transform:scaleX(0)}53%,100%{transform:scaleX(1)}}
+@keyframes sp-l2{0%,45%{transform:scaleX(0)}61%,100%{transform:scaleX(1)}}
+@keyframes sp-word{0%,58%{opacity:0;transform:translateY(16px)}77%,100%{opacity:1;transform:translateY(0)}}
+@keyframes sp-tag{0%,68%{opacity:0;transform:translateY(12px)}87%,100%{opacity:1;transform:translateY(0)}}
+@keyframes sp-load{0%,84%{opacity:0}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
 </style>
 </head>
@@ -670,7 +670,7 @@ renderChips(); renderHome();
 (async function boot(){
   const t0=Date.now();
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const minShow=reduce?600:1800;          // アニメーションは最後まで見せる
+  const minShow=reduce?600:3100;          // アニメーションは最後まで見せる
   await Promise.race([syncMail(false), new Promise(r=>setTimeout(r,minShow))]); // 取り込みは裏で続く
   const wait=Math.max(0,minShow-(Date.now()-t0));
   setTimeout(()=>{
