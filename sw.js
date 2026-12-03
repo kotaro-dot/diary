@@ -1,5 +1,10 @@
-const CACHE = 'conv-diary-v2';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'logue-v1';
+const FILES = [
+  './', './index.html', './manifest.json',
+  './icons/logue-icon-48.png', './icons/logue-icon-192.png', './icons/logue-icon-512.png',
+  './icons/logue-maskable-192.png', './icons/logue-maskable-512.png',
+  './icons/logue-icon.svg', './icons/logue-splash-glyph.svg'
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
@@ -9,10 +14,11 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));
   self.clients.claim();
 });
-// ネット優先・オフライン時はキャッシュ（共有時の ?text= 付きURLにも対応）
+// 自分のサイトのファイルだけ扱う（Gmail取り込みやフォントは素通し）
+// ネット優先・オフライン時は保存版
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  if (new URL(e.request.url).origin !== self.location.origin) return; // 外部（Gmail取り込みなど）は触らない
+  if (new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request).then(res => {
       const copy = res.clone();

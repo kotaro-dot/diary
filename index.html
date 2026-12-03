@@ -3,363 +3,661 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2f3a4a">
-<title>会話日記</title>
+<meta name="theme-color" content="#1677B3" id="themeColor">
+<title>Logue</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icons/logue-icon-48.png">
+<link rel="apple-touch-icon" href="icons/logue-icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#f6f3ee; --card:#fffdf9; --ink:#2b2b2b; --sub:#7a746b; --line:#e4ddd2;
-    --accent:#2f3a4a; --accent2:#c9822b; --dot:#c9822b;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;}
-  header{position:sticky;top:0;z-index:5;background:var(--accent);color:#fff;
-    padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px}
-  header h1{font-size:18px;margin:0;flex:1;letter-spacing:.1em}
-  header button{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;
-    padding:6px 10px;font-size:14px;font-family:inherit}
-  main{max-width:680px;margin:0 auto;padding:12px 14px 110px}
-  .search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
-    font-size:16px;background:var(--card);font-family:inherit}
-  /* calendar */
-  .cal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:12px 0}
-  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-  .cal-head span{font-size:16px;font-weight:bold}
-  .cal-head button{background:none;border:none;font-size:22px;color:var(--accent);padding:4px 12px}
-  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
-  .grid .w{font-size:11px;color:var(--sub);padding:4px 0}
-  .grid .d{position:relative;padding:8px 0 12px;font-size:14px;border-radius:8px}
-  .grid .d.has{font-weight:bold;cursor:pointer}
-  .grid .d.has::after{content:"";position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;
-    border-radius:50%;background:var(--dot)}
-  .grid .d.today{outline:1px solid var(--accent2)}
-  .grid .d.sun{color:#b5493b}.grid .d.sat{color:#3b5fb5}
-  /* list */
-  .month{margin:18px 4px 6px;font-size:13px;color:var(--sub);letter-spacing:.1em}
-  .entry{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:8px 0;cursor:pointer}
-  .entry .date{font-size:13px;color:var(--accent2);font-weight:bold}
-  .entry .title{font-size:16px;margin:4px 0 6px}
-  .entry .pre{font-size:13px;color:var(--sub);line-height:1.6;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .empty{text-align:center;color:var(--sub);padding:40px 10px;line-height:1.9}
-  .fab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 20px);width:58px;height:58px;border-radius:50%;
-    background:var(--accent2);color:#fff;border:none;font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-  /* sheets */
-  .sheet{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:none}
-  .sheet.open{display:block}
-  .sheet .bar{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);
-    padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;display:flex;gap:8px;align-items:center}
-  .sheet .bar .sp{flex:1}
-  .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-size:15px;font-family:inherit;color:var(--ink)}
-  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .btn.danger{color:#b5493b}
-  .read{max-width:680px;margin:0 auto;padding:20px 20px 60px}
-  .read .date{color:var(--accent2);font-weight:bold}
-  .read h2{font-size:20px;margin:6px 0 18px;line-height:1.5}
-  .read .body{font-size:16px;line-height:2;white-space:pre-wrap;word-break:break-word}
-  .form{max-width:680px;margin:0 auto;padding:16px}
-  .form label{display:block;font-size:13px;color:var(--sub);margin:14px 0 4px}
-  .form input,.form textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
-    font-size:16px;background:var(--card);font-family:inherit;color:var(--ink)}
-  .form textarea{min-height:50vh;line-height:1.8}
-  .note{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.6}
-  .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#333;color:#fff;
-    padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;z-index:50;pointer-events:none}
-  .toast.show{opacity:.92}
-  .menu{max-width:680px;margin:0 auto;padding:16px}
-  .menu .btn{display:block;width:100%;margin:10px 0;text-align:left;padding:14px}
+:root{
+  --sky:#1677B3; --mint:#2BC4A4; --mint-ink:#0B7A64;
+  --ink:#0F2A3D; --sub:#4F6575; --sky-pale:#E3F1FA; --mint-pale:#DDF5EE;
+  --bg:#F4F8FB; --surface:#FFFFFF; --border:#DCE6EE; --off:#9AABB8; --hl:#CFEFE6;
+  --jp:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;
+  --en:"Outfit","Zen Kaku Gothic New",sans-serif;
+  --nav:80px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--jp);}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.en{font-family:var(--en)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- 共通部品 ---------- */
+.icon-btn{width:44px;height:44px;border-radius:22px;border:1px solid var(--border);background:var(--surface);
+  display:inline-flex;align-items:center;justify-content:center;padding:0;color:var(--ink)}
+.icon-btn.plain{border:none;background:transparent}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:13px;background:var(--sky-pale);
+  color:var(--sky);font-size:12px;font-weight:500}
+.btn{height:52px;border-radius:26px;padding:0 22px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;
+  justify-content:center;gap:6px;border:1.5px solid var(--sky);background:var(--surface);color:var(--sky)}
+.btn.fill{background:var(--sky);color:#fff}
+.btn.danger{border-color:#C24B3A;color:#C24B3A}
+.btn.small{height:44px;border-radius:22px;font-size:14px}
+.eyebrow{font-family:var(--en);font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--sub)}
+h2.screen{font-size:24px;font-weight:700;margin:4px 0 0}
+.section{font-size:17px;font-weight:700;margin:28px 0 12px}
+.empty{border:1.5px dashed var(--border);border-radius:20px;padding:28px 18px;text-align:center;color:var(--sub);font-size:14px;line-height:1.8}
+
+/* ---------- 画面 ---------- */
+.view{display:none;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(var(--nav) + env(safe-area-inset-bottom) + 24px);max-width:640px;margin:0 auto}
+.view.on{display:block}
+.topbar{display:flex;align-items:center;gap:10px;min-height:52px}
+.topbar .grow{flex:1}
+.logo{display:flex;align-items:center;gap:10px}
+.logo img{width:32px;height:32px;border-radius:8px}
+.logo span{font-family:var(--en);font-size:24px;font-weight:700;letter-spacing:-.3px;color:var(--ink)}
+
+/* ホーム：今日のカード */
+.hero{display:block;width:100%;text-align:left;border:none;background:var(--sky);color:#fff;border-radius:24px;padding:22px 22px 20px;margin-top:14px}
+.hero .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hero .big{font-family:var(--en);font-size:44px;font-weight:700;line-height:1;letter-spacing:-.5px}
+.hero .dow{font-family:var(--en);font-size:12px;font-weight:600;letter-spacing:.12em;opacity:.85;margin-top:6px}
+.badge{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 12px;border-radius:14px;background:#fff;color:var(--mint-ink);font-size:12px;font-weight:700}
+.badge .dot{width:6px;height:6px;border-radius:3px;background:var(--mint)}
+.hero h3{font-size:19px;font-weight:700;margin:18px 0 8px;line-height:1.45}
+.hero p{font-size:14px;line-height:1.75;margin:0;opacity:.95;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hero .more{display:inline-flex;align-items:center;gap:2px;margin-top:14px;font-size:14px;font-weight:700}
+
+/* 一覧の行 */
+.rows{display:flex;flex-direction:column;gap:10px}
+.row-card{display:flex;gap:14px;width:100%;text-align:left;padding:16px;border-radius:20px;border:1px solid var(--border);background:var(--surface)}
+.row-card .d{width:46px;flex:none;text-align:center}
+.row-card .d b{display:block;font-family:var(--en);font-size:26px;font-weight:700;line-height:1.05;color:var(--ink)}
+.row-card .d small{display:block;font-family:var(--en);font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--sub);margin-top:3px}
+.row-card .t{flex:1;min-width:0}
+.row-card .t h4{font-size:15px;font-weight:700;margin:2px 0 4px;line-height:1.4}
+.row-card .t p{font-size:13px;line-height:1.7;color:var(--sub);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row-card .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.month-label{font-family:var(--en);font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--sub);margin:18px 4px 2px}
+
+/* カレンダー */
+.cal{padding:14px 12px 12px;margin-top:18px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal-head .ym{font-family:var(--en);font-size:17px;font-weight:700}
+.cal-head .ym small{font-family:var(--jp);font-size:15px;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;text-align:center}
+.grid .w{font-family:var(--en);font-size:11px;font-weight:600;color:var(--sub);padding:6px 0}
+.grid .w.sun{color:#C24B3A}
+.day{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:none;background:none;padding:0;position:relative}
+.day span{width:34px;height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-family:var(--en);font-size:15px;font-weight:500;color:var(--ink)}
+.day i{position:absolute;bottom:1px;width:5px;height:5px;border-radius:3px;background:var(--mint)}
+.day.today span{box-shadow:inset 0 0 0 2px var(--sky);color:var(--sky);font-weight:700}
+.day.sel span{background:var(--sky);color:#fff;box-shadow:none;font-weight:700}
+.day.off span{color:var(--off)}
+.preview{margin-top:14px}
+
+/* 検索 */
+.search-box{display:flex;align-items:center;gap:8px;height:52px;border:1.5px solid var(--sky);border-radius:26px;background:var(--surface);padding:0 6px 0 18px;margin-top:14px;color:var(--sky)}
+.search-box input{flex:1;border:none;outline:none;background:none;font-size:16px;font-family:var(--jp);color:var(--ink);min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:14px -18px 0;padding:0 18px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{height:36px;padding:0 16px;border-radius:18px;border:1px solid var(--border);background:var(--surface);font-size:14px;font-weight:500;white-space:nowrap;color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.past{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:0 18px 4px;scrollbar-width:none}
+.past::-webkit-scrollbar{display:none}
+.past-card{flex:none;width:168px;text-align:left;padding:14px;border-radius:20px;border:1px solid var(--border);background:var(--surface)}
+.past-card .lbl{font-size:12px;font-weight:700;color:var(--mint-ink)}
+.past-card .dt{font-family:var(--en);font-size:20px;font-weight:700;margin:4px 0}
+.past-card p{font-size:13px;line-height:1.6;color:var(--sub);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.past-card.none{border-style:dashed;color:var(--off)}
+mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
+.hint{color:var(--sub);font-size:14px;line-height:1.8;margin-top:22px}
+
+/* 下部ナビ */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+  background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center}
+nav.tabs button{flex:1;height:100%;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--sub);font-size:12px;font-weight:500}
+nav.tabs .pill{width:60px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+nav.tabs button.on{color:var(--sky);font-weight:700}
+nav.tabs button.on .pill{background:var(--sky-pale)}
+
+/* ---------- シート（本文・編集・設定） ---------- */
+.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;display:none}
+.sheet.open{display:block}
+.sheet-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;background:var(--bg);
+  padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
+.sheet-bar .ttl{flex:1;text-align:center;font-size:15px;font-weight:700}
+
+/* 本文 */
+.article{max-width:640px;margin:0 auto;padding:8px 24px calc(120px + env(safe-area-inset-bottom))}
+.article .big{font-family:var(--en);font-size:52px;font-weight:700;color:var(--sky);line-height:1;letter-spacing:-.5px;margin-top:8px}
+.article .sub{margin-top:8px}
+.article h1{font-size:24px;font-weight:700;line-height:1.45;margin:14px 0 12px}
+.article .tags{display:flex;gap:6px;flex-wrap:wrap}
+.banner{display:flex;gap:10px;align-items:flex-start;background:var(--mint-pale);border-radius:16px;padding:12px 14px;margin:18px 0 22px;color:var(--mint-ink);font-size:13px;font-weight:500;line-height:1.6}
+.banner svg.i{width:20px;height:20px;margin-top:1px}
+.body p{font-size:16px;line-height:1.95;margin:0 0 18px;word-break:break-word}
+.oneword{background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:16px 18px;margin-top:8px}
+.oneword .lbl{font-family:var(--en);font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--sub)}
+.oneword p{font-size:17px;font-weight:700;line-height:1.7;margin:6px 0 0}
+.edit-link{display:inline-flex;align-items:center;gap:6px;margin-top:26px;height:44px;border:none;background:none;color:var(--sub);font-size:14px;padding:0}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;gap:10px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,var(--bg) 70%,rgba(244,248,251,0))}
+.dock .btn{flex:1}
+.dock .btn[disabled]{border-color:var(--border);color:var(--off)}
+
+/* 編集・設定 */
+.form{max-width:640px;margin:0 auto;padding:4px 20px 40px}
+.form label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:18px 0 6px}
+.form input,.form textarea{width:100%;border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:13px 16px;
+  font-size:16px;font-family:var(--jp);color:var(--ink);outline:none}
+.form input:focus,.form textarea:focus{border-color:var(--sky)}
+.form textarea{min-height:46vh;line-height:1.9;resize:vertical}
+.note{font-size:12px;color:var(--sub);line-height:1.7;margin-top:8px}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 16px;border-radius:20px;border:1px solid var(--border);background:var(--surface);
+  font-size:15px;font-weight:500;margin-top:10px;text-align:left}
+.menu-item svg.i{color:var(--sky)}
+
+/* トースト */
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + 20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;
+  padding:11px 18px;border-radius:22px;font-size:14px;opacity:0;transition:opacity .25s;z-index:60;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:.95}
+
+/* ---------- スプラッシュ ---------- */
+#splash{position:fixed;inset:0;z-index:100;background:var(--sky);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .35s ease;overflow:hidden}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .ring{position:absolute;left:50%;top:50%;border-radius:50%;border:1px solid #fff;transform:translate(-50%,-50%)}
+#splash .r1{width:300px;height:300px;opacity:.08;margin-top:-40px}
+#splash .r2{width:460px;height:460px;opacity:.05;margin-top:-40px}
+#splash .glyph{width:168px;height:168px;position:relative;margin-top:-40px}
+#splash .name{font-family:var(--en);font-size:44px;font-weight:700;letter-spacing:-.5px;margin-top:28px;position:relative}
+#splash .copy{font-size:15px;font-weight:500;letter-spacing:.12em;margin-top:10px;position:relative}
+#splash .load{position:absolute;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;font-size:13px}
+#splash .dots{display:flex;gap:8px}
+#splash .dots i{width:8px;height:8px;border-radius:4px;background:#fff;animation:pulse 1.2s infinite ease-in-out}
+#splash .dots i:nth-child(1){opacity:1}
+#splash .dots i:nth-child(2){opacity:.55;animation-delay:.2s}
+#splash .dots i:nth-child(3){opacity:.3;animation-delay:.4s}
+@keyframes pulse{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){#splash .dots i{animation:none}}
 </style>
 </head>
 <body>
-<header>
-  <h1>会話日記</h1>
-  <button id="syncBtn">更新</button>
-  <button id="menuBtn">⋯</button>
-</header>
 
-<main>
-  <input class="search" id="search" type="search" placeholder="日記を検索">
-  <div class="cal" id="cal"></div>
-  <div id="list"></div>
-</main>
-<button class="fab" id="addBtn" aria-label="日記を追加">＋</button>
+<!-- アイコン定義（線画・stroke 2） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 8h6M9 11.5h4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5v5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7 4.5h8.5L19.5 8.5v6a3 3 0 0 1-3 3H10l-4 3 .5-3.2A3 3 0 0 1 4 14.5v-7a3 3 0 0 1 3-3z"/><path d="M8 10h6M8 13.5h3.5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5h4l10-10a2.8 2.8 0 0 0-4-4l-10 10z"/><path d="M13 7l4 4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 19.5h14"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12A7.5 7.5 0 1 1 17 6.4"/><path d="M19.5 4v4.5H15"/></symbol>
+</svg>
 
-<!-- 読む -->
-<div class="sheet" id="readSheet">
-  <div class="bar">
-    <button class="btn" data-close>← 戻る</button><span class="sp"></span>
-    <button class="btn" id="editBtn">編集</button>
+<!-- スプラッシュ -->
+<div id="splash" role="status" aria-label="Logue 起動中">
+  <div class="ring r2"></div><div class="ring r1"></div>
+  <img class="glyph" src="icons/logue-splash-glyph.svg" alt="">
+  <div class="name">Logue</div>
+  <div class="copy">会話が、日記になる。</div>
+  <div class="load"><div class="dots"><i></i><i></i><i></i></div>今日の日記を読み込んでいます</div>
+</div>
+
+<!-- 日記（ホーム） -->
+<section class="view on" id="vHome">
+  <div class="topbar">
+    <div class="logo grow"><img src="icons/logue-icon-192.png" alt=""><span>Logue</span></div>
+    <button class="icon-btn" id="homeSearch" aria-label="検索"><svg class="i"><use href="#i-search"/></svg></button>
+    <button class="icon-btn" id="openSettings" aria-label="設定"><svg class="i"><use href="#i-settings"/></svg></button>
   </div>
-  <div class="read">
-    <div class="date" id="rDate"></div>
-    <h2 id="rTitle"></h2>
-    <div class="body" id="rBody"></div>
+  <div id="homeBody"></div>
+</section>
+
+<!-- カレンダー -->
+<section class="view" id="vCal">
+  <div class="topbar"><div class="grow">
+    <h2 class="screen">カレンダー</h2>
+    <div style="color:var(--sub);font-size:13px;margin-top:4px">点のある日は日記があります</div>
+  </div></div>
+  <div class="card cal" id="cal"></div>
+  <div class="preview" id="calPreview"></div>
+</section>
+
+<!-- 検索 -->
+<section class="view" id="vSearch">
+  <div class="topbar"><h2 class="screen grow">検索・振り返り</h2></div>
+  <div class="search-box">
+    <svg class="i"><use href="#i-search"/></svg>
+    <input id="q" type="text" placeholder="言葉で日記を探す" enterkeyhint="search" autocomplete="off">
+    <button class="icon-btn plain" id="qClear" aria-label="消去" style="display:none;color:var(--sub)"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="searchBody"></div>
+</section>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="vHome" class="on"><span class="pill"><svg class="i"><use href="#i-book"/></svg></span>日記</button>
+  <button data-tab="vCal"><span class="pill"><svg class="i"><use href="#i-cal"/></svg></span>カレンダー</button>
+  <button data-tab="vSearch"><span class="pill"><svg class="i"><use href="#i-search"/></svg></span>検索</button>
+</nav>
+
+<!-- 日記本文 -->
+<div class="sheet" id="readSheet">
+  <div class="sheet-bar">
+    <button class="icon-btn" data-close aria-label="戻る"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="ttl" id="rBarTitle"></div>
+    <button class="icon-btn" id="shareBtn" aria-label="共有"><svg class="i"><use href="#i-share"/></svg></button>
+  </div>
+  <article class="article" id="article"></article>
+  <div class="dock">
+    <button class="btn" id="prevBtn"><svg class="i"><use href="#i-left"/></svg>前の日</button>
+    <button class="btn fill" id="toCalBtn"><svg class="i"><use href="#i-cal"/></svg>カレンダー</button>
   </div>
 </div>
 
 <!-- 追加・編集 -->
 <div class="sheet" id="editSheet">
-  <div class="bar">
-    <button class="btn" data-close>キャンセル</button><span class="sp"></span>
-    <button class="btn danger" id="delBtn">削除</button>
-    <button class="btn primary" id="saveBtn">保存</button>
+  <div class="sheet-bar">
+    <button class="icon-btn" data-close aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button>
+    <div class="ttl" id="editTitle">日記を追加</div>
+    <button class="btn fill small" id="saveBtn">保存</button>
   </div>
   <div class="form">
-    <label>日付</label>
+    <label for="fDate">日付</label>
     <input type="date" id="fDate">
     <div class="note" id="dateNote"></div>
-    <label>タイトル</label>
-    <input type="text" id="fTitle" placeholder="（空欄なら日付をタイトルにします）">
-    <label>本文</label>
-    <textarea id="fBody" placeholder="ChatGPTが書いた日記をここに貼り付け"></textarea>
+    <label for="fTitle">タイトル</label>
+    <input type="text" id="fTitle" placeholder="空欄なら日付がタイトルになります">
+    <label for="fBody">本文</label>
+    <textarea id="fBody" placeholder="ChatGPTが書いた日記を貼り付け"></textarea>
+    <button class="btn danger" id="delBtn" style="width:100%;margin-top:22px">この日記を削除</button>
   </div>
 </div>
 
-<!-- メニュー -->
-<div class="sheet" id="menuSheet">
-  <div class="bar"><button class="btn" data-close>← 戻る</button></div>
-  <div class="menu">
-    <div class="form" style="padding:0">
-      <label>Gmail自動取り込み用URL</label>
-      <input type="url" id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec?token=…">
-      <div class="note">ChatGPTが「【会話日記】」という件名で送ったメールを、アプリを開いたときに自動で取り込みます。</div>
-      <button class="btn primary" id="syncSave" style="margin-top:10px">保存して今すぐ取り込む</button>
-    </div>
-    <hr style="border:none;border-top:1px solid var(--line);margin:18px 0">
-    <button class="btn" id="exportBtn">バックアップを保存（JSONファイル）</button>
-    <button class="btn" id="importBtn">バックアップから復元</button>
+<!-- 設定 -->
+<div class="sheet" id="settingsSheet">
+  <div class="sheet-bar">
+    <button class="icon-btn" data-close aria-label="戻る"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="ttl">設定</div><span style="width:44px"></span>
+  </div>
+  <div class="form">
+    <button class="menu-item" id="syncNow"><svg class="i"><use href="#i-refresh"/></svg>今すぐGmailから取り込む</button>
+    <button class="menu-item" id="addManual"><svg class="i"><use href="#i-plus"/></svg>日記を手動で追加</button>
+    <label for="syncUrl">Gmail自動取り込み用URL</label>
+    <input type="url" id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec?token=…">
+    <div class="note">ChatGPTが件名「【会話日記】」で送ったメールを、アプリを開いたときに自動で取り込みます。</div>
+    <button class="btn fill" id="syncSave" style="width:100%;margin-top:12px">保存して取り込む</button>
+    <label>バックアップ</label>
+    <button class="menu-item" id="exportBtn" style="margin-top:0"><svg class="i"><use href="#i-down"/></svg>バックアップを保存（JSON）</button>
+    <button class="menu-item" id="importBtn"><svg class="i"><use href="#i-up"/></svg>バックアップから復元</button>
     <input type="file" id="importFile" accept="application/json" hidden>
-    <p class="note">日記はこのスマホのブラウザ内にだけ保存されています。ときどきバックアップを保存しておくと安心です。</p>
+    <div class="note">日記はこのスマホの中だけに保存されています。ときどきバックアップしておくと安心です。</div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-const KEY = 'convDiary.v1';
-let entries = load();
-let viewMonth = new Date(); viewMonth.setDate(1);
-let currentId = null;      // 開いている日記
-let editingId = null;      // 編集中の日記（新規はnull）
+/* ================= データ ================= */
+const KEY='convDiary.v1', SYNC_KEY='convDiary.syncUrl', SEEN_KEY='convDiary.seenMail';
+const store = {
+  get(k,def){ try{ const v=localStorage.getItem(k); return v==null?def:JSON.parse(v); }catch(e){ return def; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
+};
+let entries = store.get(KEY,[]);
+function save(){ if(!store.set(KEY,entries)) toast('保存に失敗しました'); }
+function getSyncUrl(){ try{ const v=localStorage.getItem(SYNC_KEY)||''; return v.startsWith('"')?JSON.parse(v):v; }catch(e){ return ''; } }
 
-function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || []; }catch(e){ return []; } }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(entries)); }catch(e){ toast('保存に失敗しました'); } }
-const $ = id => document.getElementById(id);
-const pad = n => String(n).padStart(2,'0');
-const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const WEEK = ['日','月','火','水','木','金','土'];
-function jpDate(s){ const [y,m,d]=s.split('-').map(Number); const w=WEEK[new Date(y,m-1,d).getDay()]; return `${y}年${m}月${d}日（${w}）`; }
-function esc(s){ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const WJ=['日','月','火','水','木','金','土'];
+const WE=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const ME=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jpDate=s=>{ const d=parse(s); return `${d.getMonth()+1}月${d.getDate()}日（${WJ[d.getDay()]}）`; };
+const enLine=d=>`${WE[d.getDay()]} · ${ME[d.getMonth()]} ${d.getDate()}`;
+const hhmm=t=>{ const d=new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const sorted=()=>[...entries].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2200); }
+function icon(id){ return `<svg class="i"><use href="#${id}"/></svg>`; }
 
-/* 本文から日付を推測する（例: 2026年12月3日 / 12月3日 / 2026/12/3 / 2026-12-03） */
+/* 本文の整形：「今日のひとこと」を取り出し、段落に分ける */
+function splitOneWord(body){
+  const lines=body.replace(/\r/g,'').split('\n'); let one='';
+  const rest=lines.filter(l=>{
+    const m=l.match(/^\s*[#*【\[]*\s*(今日の)?ひとこと\s*[】\]*]*\s*[:：]?\s*(.*)$/);
+    if(m && !one){ one=m[2].replace(/\*\*/g,'').trim(); return false; }
+    return true;
+  });
+  return { one, body: rest.join('\n').trim() };
+}
+function cleanBody(body){
+  // 1行目が日付だけの行なら本文からは省く（日付は画面に大きく出るため）
+  return body.replace(/\r/g,'').replace(/^\s*\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日[^\n]{0,6}\n+/,'').trim();
+}
+function excerpt(e){ return splitOneWord(cleanBody(e.body)).body.replace(/\n+/g,' '); }
+function displayTitle(e){ return e.title && !/^\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日/.test(e.title) ? e.title : firstSentence(e) ; }
+function firstSentence(e){
+  const t=excerpt(e); if(!t) return jpDate(e.date);
+  const m=t.match(/^(.{4,30}?)[。！？!?]/); if(m) return m[1];
+  const head=t.slice(0,30), c=head.lastIndexOf('、');
+  return c>=8 ? head.slice(0,c) : head + (t.length>30?'…':'');
+}
+
+/* タグ（本文の言葉から自動で付ける） */
+const TAGS={
+  '開発':/アプリ|コード|開発|実装|PWA|GitHub|プログラム|デプロイ|デザイン/,
+  '勉強':/勉強|簿記|授業|試験|英語|テスト|大学|課題|復習|講義/,
+  '散歩':/散歩|歩い|歩く|ウォーキング|ルート/,
+  '気分':/気分|気持ち|憂鬱|嬉し|楽し|疲れ|不安|落ち着|モヤモヤ|イライラ|ほっと/
+};
+function tagsOf(e){ const t=e.title+'\n'+e.body; return Object.keys(TAGS).filter(k=>TAGS[k].test(t)); }
+const tagHtml=e=>tagsOf(e).map(t=>`<span class="tag">${t}</span>`).join('');
+
+/* 日付・タイトルの推測（共有・メール取り込み用） */
 function guessDate(text){
-  const now = new Date();
-  let m = text.match(/(\d{4})\s*[年\/\-.]\s*(\d{1,2})\s*[月\/\-.]\s*(\d{1,2})/);
+  const now=new Date();
+  let m=text.match(/(\d{4})\s*[年\/\-.]\s*(\d{1,2})\s*[月\/\-.]\s*(\d{1,2})/);
   if(m) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
-  m = text.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
-  if(m){
-    let y = now.getFullYear();
-    const cand = new Date(y, m[1]-1, m[2]);
-    if(cand - now > 7*86400000) y--;           // 1月に12月の日記を貼った場合など
-    return `${y}-${pad(m[1])}-${pad(m[2])}`;
-  }
+  m=text.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+  if(m){ let y=now.getFullYear(); if(new Date(y,m[1]-1,m[2])-now>7*864e5) y--; return `${y}-${pad(m[1])}-${pad(m[2])}`; }
   return null;
 }
-/* 本文の1行目がタイトルらしければ分ける */
 function splitTitle(text){
-  const lines = text.replace(/\r/g,'').split('\n');
-  const first = lines[0].replace(/^#+\s*/,'').replace(/\*\*/g,'').trim();
-  if(first && first.length <= 40 && lines.length > 1){
-    return { title:first, body:lines.slice(1).join('\n').replace(/^\n+/,'') };
-  }
+  const lines=text.replace(/\r/g,'').split('\n');
+  const first=lines[0].replace(/^#+\s*/,'').replace(/\*\*/g,'').trim();
+  if(first && first.length<=40 && lines.length>1) return { title:first, body:lines.slice(1).join('\n').replace(/^\n+/,'') };
   return { title:'', body:text };
 }
 
-/* ---------- 一覧とカレンダー ---------- */
-function render(){
-  const q = $('search').value.trim();
-  const sorted = [...entries].sort((a,b)=> b.date.localeCompare(a.date) || b.created - a.created);
-  const shown = q ? sorted.filter(e => (e.title+'\n'+e.body).includes(q)) : sorted;
-  const list = $('list');
-  if(!entries.length){
-    list.innerHTML = `<div class="empty">まだ日記がありません。<br>右下の「＋」から貼り付けるか、<br>ChatGPTの共有ボタンからこのアプリを選んでください。</div>`;
-  }else if(!shown.length){
-    list.innerHTML = `<div class="empty">「${esc(q)}」を含む日記は見つかりませんでした。</div>`;
-  }else{
-    let html='', lastMonth='';
-    for(const e of shown){
-      const mo = e.date.slice(0,7);
-      if(mo!==lastMonth){ const [y,m]=mo.split('-'); html+=`<div class="month">${y}年${Number(m)}月</div>`; lastMonth=mo; }
-      html += `<div class="entry" data-id="${e.id}">
-        <div class="date">${jpDate(e.date)}</div>
-        <div class="title">${esc(e.title || jpDate(e.date))}</div>
-        <div class="pre">${esc(e.body.slice(0,200))}</div></div>`;
+/* ================= タブ ================= */
+let tab='vHome';
+function showTab(id){
+  tab=id;
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));
+  if(id==='vHome') renderHome(); if(id==='vCal') renderCal(); if(id==='vSearch') renderSearch();
+  window.scrollTo(0,0);
+}
+$('tabs').onclick=ev=>{ const b=ev.target.closest('button'); if(b) showTab(b.dataset.tab); };
+$('homeSearch').onclick=()=>{ showTab('vSearch'); setTimeout(()=>$('q').focus(),50); };
+
+/* ================= ホーム ================= */
+function rowCard(e){
+  const d=parse(e.date);
+  return `<button class="row-card" data-id="${e.id}">
+    <div class="d"><b>${pad(d.getDate())}</b><small>${WE[d.getDay()]}</small></div>
+    <div class="t"><h4>${esc(displayTitle(e))}</h4><p>${esc(excerpt(e))}</p>
+    ${tagsOf(e).length?`<div class="tags">${tagHtml(e)}</div>`:''}</div></button>`;
+}
+function renderHome(){
+  const list=sorted(), now=new Date();
+  let h=`<div class="eyebrow" style="margin-top:14px">${enLine(now)}</div>`;
+  if(!list.length){
+    h+=`<h2 class="screen">ようこそ、Logueへ</h2>
+      <div class="empty" style="margin-top:16px">まだ日記がありません。<br>ChatGPTから日記のメールが届くと、ここに自動で並びます。<br>共有ボタンから「Logue」を選んで追加することもできます。</div>`;
+    $('homeBody').innerHTML=h; return;
+  }
+  const top=list[0], yest=new Date(now); yest.setDate(now.getDate()-1);
+  const fresh = top.date>=ymd(yest);
+  h+=`<h2 class="screen">${fresh?'今日の日記ができました':'最新の日記'}</h2>`;
+  const d=parse(top.date);
+  h+=`<button class="hero" data-id="${top.id}">
+    <div class="row"><div><div class="big">${pad(d.getMonth()+1)}.${pad(d.getDate())}</div><div class="dow">${WE[d.getDay()]} · ${d.getFullYear()}</div></div>
+    ${top.mailId?`<span class="badge"><span class="dot"></span>${hhmm(top.created)} 自動作成</span>`:''}</div>
+    <h3>${esc(displayTitle(top))}</h3><p>${esc(excerpt(top))}</p>
+    <span class="more">続きを読む ${icon('i-right')}</span></button>`;
+  if(list.length>1){
+    h+=`<div class="section">これまでの日記</div><div class="rows">`;
+    let lastM=top.date.slice(0,7);
+    for(const e of list.slice(1)){
+      const mo=e.date.slice(0,7);
+      if(mo!==lastM){ const dd=parse(e.date); h+=`<div class="month-label">${dd.getFullYear()} · ${ME[dd.getMonth()]}</div>`; lastM=mo; }
+      h+=rowCard(e);
     }
-    list.innerHTML = html;
+    h+='</div>';
   }
-  renderCal();
+  $('homeBody').innerHTML=h;
 }
+document.addEventListener('click',ev=>{
+  const c=ev.target.closest('[data-id]'); if(c && !c.closest('.sheet')) openRead(c.dataset.id);
+});
+
+/* ================= カレンダー ================= */
+let viewMonth=new Date(); viewMonth.setDate(1);
+let selDate=ymd(new Date());
 function renderCal(){
-  const y = viewMonth.getFullYear(), m = viewMonth.getMonth();
-  const has = new Set(entries.map(e=>e.date));
-  const first = new Date(y,m,1).getDay(), days = new Date(y,m+1,0).getDate();
-  const today = ymd(new Date());
-  let g = WEEK.map(w=>`<div class="w">${w}</div>`).join('');
-  for(let i=0;i<first;i++) g+='<div></div>';
-  for(let d=1; d<=days; d++){
-    const s = `${y}-${pad(m+1)}-${pad(d)}`, dow = (first+d-1)%7;
-    const cls = ['d', has.has(s)?'has':'', s===today?'today':'', dow===0?'sun':'', dow===6?'sat':''].join(' ');
-    g += `<div class="${cls}" data-date="${s}">${d}</div>`;
+  const y=viewMonth.getFullYear(), m=viewMonth.getMonth(), today=ymd(new Date());
+  const has=new Set(entries.map(e=>e.date));
+  const first=new Date(y,m,1), start=new Date(first); start.setDate(1-first.getDay());
+  let g=WJ.map((w,i)=>`<div class="w ${i===0?'sun':''}">${['S','M','T','W','T','F','S'][i]}</div>`).join('');
+  for(let i=0;i<42;i++){
+    const d=new Date(start); d.setDate(start.getDate()+i); const s=ymd(d);
+    if(i>=35 && d.getMonth()!==m) break;
+    const off = d.getMonth()!==m || s>today;
+    const cls=['day', off?'off':'', s===today?'today':'', s===selDate?'sel':''].join(' ');
+    g+=`<button class="${cls}" data-date="${s}" aria-label="${jpDate(s)}${has.has(s)?' 日記あり':''}"><span>${d.getDate()}</span>${has.has(s)?'<i></i>':''}</button>`;
   }
-  $('cal').innerHTML = `<div class="cal-head"><button id="prevM">‹</button><span>${y}年${m+1}月</span><button id="nextM">›</button></div><div class="grid">${g}</div>`;
-  $('prevM').onclick = ()=>{ viewMonth.setMonth(viewMonth.getMonth()-1); renderCal(); };
-  $('nextM').onclick = ()=>{ viewMonth.setMonth(viewMonth.getMonth()+1); renderCal(); };
+  $('cal').innerHTML=`<div class="cal-head">
+      <button class="icon-btn plain" id="prevM" aria-label="前の月">${icon('i-left')}</button>
+      <div class="ym">${y}<small>${m+1}月</small></div>
+      <button class="icon-btn plain" id="nextM" aria-label="次の月">${icon('i-right')}</button></div>
+    <div class="grid">${g}</div>`;
+  $('prevM').onclick=()=>{ viewMonth.setMonth(viewMonth.getMonth()-1); renderCal(); };
+  $('nextM').onclick=()=>{ viewMonth.setMonth(viewMonth.getMonth()+1); renderCal(); };
+  const e=sorted().find(x=>x.date===selDate);
+  $('calPreview').innerHTML = `<div class="eyebrow" style="margin:4px 4px 10px">${enLine(parse(selDate))}</div>` +
+    (e ? rowCard(e) : `<div class="empty">この日の日記はまだありません</div>`);
 }
-
-/* ---------- 画面の開閉 ---------- */
-function open(id){ $(id).classList.add('open'); history.pushState({sheet:id},''); }
-function closeAll(){ document.querySelectorAll('.sheet.open').forEach(s=>s.classList.remove('open')); }
-window.addEventListener('popstate', ()=>{
-  const opened=[...document.querySelectorAll('.sheet.open')];
-  if(opened.length) opened[opened.length-1].classList.remove('open');
+$('cal').addEventListener('click',ev=>{
+  const b=ev.target.closest('.day'); if(!b) return;
+  selDate=b.dataset.date; const d=parse(selDate);
+  if(d.getMonth()!==viewMonth.getMonth()){ viewMonth=new Date(d.getFullYear(),d.getMonth(),1); }
+  renderCal();
 });
-document.querySelectorAll('[data-close]').forEach(b=> b.onclick = ()=> history.back());
 
+/* ================= 検索 ================= */
+let chip='すべて';
+function renderChips(){
+  $('chips').innerHTML=['すべて',...Object.keys(TAGS)].map(t=>`<button class="chip ${t===chip?'on':''}" data-chip="${t}">${t}</button>`).join('');
+}
+$('chips').onclick=ev=>{ const b=ev.target.closest('[data-chip]'); if(!b) return; chip=b.dataset.chip; renderChips(); renderSearch(); };
+function hl(text,q){
+  if(!q) return esc(text);
+  const i=text.indexOf(q); if(i<0) return esc(text);
+  const s=Math.max(0,i-24), part=(s>0?'…':'')+text.slice(s,i+q.length+60);
+  return esc(part).split(esc(q)).join(`<mark>${esc(q)}</mark>`);
+}
+function renderSearch(){
+  const q=$('q').value.trim(); $('qClear').style.display=q?'':'none';
+  let h='';
+  if(!q && chip==='すべて'){
+    const now=new Date(), spans=[['1週間前',7],['1ヶ月前',30],['半年前',182],['1年前',365]];
+    h+=`<div class="section">あの日の日記</div><div class="past">`;
+    for(const [lbl,n] of spans){
+      const d=new Date(now); d.setDate(now.getDate()-n); const s=ymd(d);
+      const e=sorted().find(x=>x.date===s);
+      h+= e ? `<button class="past-card" data-id="${e.id}"><div class="lbl">${lbl}</div><div class="dt">${pad(d.getMonth()+1)}.${pad(d.getDate())}</div><p>${esc(displayTitle(e))}</p></button>`
+            : `<div class="past-card none"><div class="lbl" style="color:var(--off)">${lbl}</div><div class="dt">${pad(d.getMonth()+1)}.${pad(d.getDate())}</div><p style="color:var(--off)">まだ日記がありません</p></div>`;
+    }
+    h+=`</div><p class="hint">言葉を入れるか、タグを選ぶと日記を探せます。</p>`;
+  }else{
+    const res=sorted().filter(e=>(chip==='すべて'||tagsOf(e).includes(chip)) && (!q || (e.title+'\n'+e.body).includes(q)));
+    h+=`<div class="section">${res.length}件の日記</div>`;
+    if(!res.length) h+=`<div class="empty">見つかりませんでした</div>`;
+    else h+='<div class="rows">'+res.map(e=>{
+      const d=parse(e.date), body=cleanBody(e.body).replace(/\n+/g,' ');
+      return `<button class="row-card" data-id="${e.id}"><div class="d"><b>${pad(d.getDate())}</b><small>${pad(d.getMonth()+1)}月</small></div>
+        <div class="t"><h4>${hl(displayTitle(e),q)}</h4><p>${hl(body,q)}</p></div></button>`;
+    }).join('')+'</div>';
+  }
+  $('searchBody').innerHTML=h;
+}
+$('q').oninput=renderSearch;
+$('qClear').onclick=()=>{ $('q').value=''; renderSearch(); $('q').focus(); };
+
+/* ================= シート ================= */
+function openSheet(id){ $(id).classList.add('open'); $(id).scrollTop=0; history.pushState({sheet:id},''); }
+window.addEventListener('popstate',()=>{ const o=[...document.querySelectorAll('.sheet.open')]; if(o.length) o[o.length-1].classList.remove('open'); });
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>history.back());
+
+/* 本文 */
+let currentId=null;
+function renderRead(e){
+  currentId=e.id; const d=parse(e.date);
+  const {one,body}=splitOneWord(cleanBody(e.body));
+  const paras=body.split(/\n\s*\n/).map(p=>`<p>${esc(p.trim()).replace(/\n/g,'<br>')}</p>`).join('');
+  $('rBarTitle').textContent=jpDate(e.date);
+  $('article').innerHTML=`
+    <div class="big">${pad(d.getMonth()+1)}.${pad(d.getDate())}</div>
+    <div class="eyebrow sub">${WE[d.getDay()]} · ${d.getFullYear()}</div>
+    <h1>${esc(displayTitle(e))}</h1>
+    ${tagsOf(e).length?`<div class="tags">${tagHtml(e)}</div>`:''}
+    <div class="banner">${icon('i-chat')}<div>${e.mailId?`ChatGPTとの会話から自動で書かれました · ${hhmm(e.created)}`:'ChatGPTの日記から追加しました'}</div></div>
+    <div class="body">${paras}</div>
+    ${one?`<div class="oneword"><div class="lbl">今日のひとこと</div><p>${esc(one)}</p></div>`:''}
+    <button class="edit-link" id="editBtn">${icon('i-edit')}この日記を編集</button>`;
+  $('editBtn').onclick=()=>openEdit(e);
+  const list=sorted(), idx=list.findIndex(x=>x.id===e.id);
+  $('prevBtn').disabled = idx<0 || idx===list.length-1;
+}
 function openRead(id){
-  const e = entries.find(x=>x.id===id); if(!e) return;
-  currentId = id;
-  $('rDate').textContent = jpDate(e.date);
-  $('rTitle').textContent = e.title || jpDate(e.date);
-  $('rBody').textContent = e.body;
-  open('readSheet');
+  const e=entries.find(x=>x.id===id); if(!e) return;
+  renderRead(e);
+  if(!$('readSheet').classList.contains('open')) openSheet('readSheet'); else $('readSheet').scrollTop=0;
 }
-function openEdit(entry, prefillText){
-  editingId = entry ? entry.id : null;
-  $('delBtn').style.display = entry ? '' : 'none';
-  $('dateNote').textContent = '';
-  if(entry){
-    $('fDate').value = entry.date; $('fTitle').value = entry.title; $('fBody').value = entry.body;
-  }else{
-    const text = prefillText || '';
-    const g = guessDate(text);
-    const y = new Date(); y.setDate(y.getDate()-1);
-    $('fDate').value = g || ymd(y);
-    $('dateNote').textContent = text ? (g ? '本文から日付を読み取りました。違っていたら直してください。' : '日付が見つからなかったので昨日にしています。') : '';
-    const st = splitTitle(text);
-    $('fTitle').value = st.title; $('fBody').value = st.body;
-  }
-  open('editSheet');
-}
-
-$('list').onclick = ev => { const c = ev.target.closest('.entry'); if(c) openRead(c.dataset.id); };
-$('cal').addEventListener('click', ev => {
-  const d = ev.target.closest('.d.has'); if(!d) return;
-  const e = entries.filter(x=>x.date===d.dataset.date).sort((a,b)=>b.created-a.created)[0];
-  if(e) openRead(e.id);
-});
-$('search').oninput = render;
-$('addBtn').onclick = ()=> openEdit(null, '');
-$('editBtn').onclick = ()=> { const e = entries.find(x=>x.id===currentId); $('readSheet').classList.remove('open'); history.replaceState({},''); openEdit(e); };
-$('menuBtn').onclick = ()=> open('menuSheet');
-
-$('saveBtn').onclick = ()=>{
-  const date = $('fDate').value, body = $('fBody').value.trim(), title = $('fTitle').value.trim();
-  if(!date){ toast('日付を入れてください'); return; }
-  if(!body){ toast('本文が空です'); return; }
-  if(editingId){
-    Object.assign(entries.find(x=>x.id===editingId), {date,title,body});
-  }else{
-    const same = entries.find(x=>x.date===date);
-    if(same && !confirm(`${jpDate(date)}の日記はすでにあります。もう1件追加しますか？`)) return;
-    entries.push({ id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), date, title, body, created: Date.now() });
-  }
-  save(); history.back(); render(); toast('保存しました');
-  const [y,m] = date.split('-').map(Number); viewMonth = new Date(y,m-1,1); renderCal();
+$('prevBtn').onclick=()=>{
+  const list=sorted(), idx=list.findIndex(x=>x.id===currentId);
+  if(idx>=0 && idx<list.length-1){ renderRead(list[idx+1]); $('readSheet').scrollTop=0; }
 };
-$('delBtn').onclick = ()=>{
-  if(!confirm('この日記を削除しますか？元に戻せません。')) return;
-  entries = entries.filter(x=>x.id!==editingId); save(); closeAll(); history.go(-2); render(); toast('削除しました');
+$('toCalBtn').onclick=()=>{
+  const e=entries.find(x=>x.id===currentId);
+  if(e){ selDate=e.date; const d=parse(e.date); viewMonth=new Date(d.getFullYear(),d.getMonth(),1); }
+  history.back(); showTab('vCal');
 };
-
-/* ---------- バックアップ ---------- */
-$('exportBtn').onclick = ()=>{
-  const blob = new Blob([JSON.stringify(entries,null,2)], {type:'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `会話日記_${ymd(new Date())}.json`; a.click();
-};
-$('importBtn').onclick = ()=> $('importFile').click();
-$('importFile').onchange = async ev => {
-  const f = ev.target.files[0]; if(!f) return;
+$('shareBtn').onclick=async()=>{
+  const e=entries.find(x=>x.id===currentId); if(!e) return;
+  const text=`${jpDate(e.date)}\n${displayTitle(e)}\n\n${cleanBody(e.body)}`;
   try{
-    const data = JSON.parse(await f.text());
-    if(!Array.isArray(data)) throw 0;
-    const ids = new Set(entries.map(e=>e.id)); let n=0;
-    for(const e of data){ if(e && e.id && e.date && !ids.has(e.id)){ entries.push(e); n++; } }
-    save(); render(); toast(`${n}件を復元しました`);
+    if(navigator.share) await navigator.share({title:displayTitle(e),text});
+    else { await navigator.clipboard.writeText(text); toast('コピーしました'); }
+  }catch(err){}
+};
+
+/* 追加・編集 */
+let editingId=null;
+function openEdit(entry,prefill){
+  editingId=entry?entry.id:null;
+  $('editTitle').textContent=entry?'日記を編集':'日記を追加';
+  $('delBtn').style.display=entry?'':'none';
+  $('dateNote').textContent='';
+  if(entry){ $('fDate').value=entry.date; $('fTitle').value=entry.title; $('fBody').value=entry.body; }
+  else{
+    const text=prefill||'', g=guessDate(text), y=new Date(); y.setDate(y.getDate()-1);
+    $('fDate').value=g||ymd(y);
+    $('dateNote').textContent=text?(g?'本文から日付を読み取りました。違っていたら直してください。':'日付が見つからなかったので昨日にしています。'):'';
+    const st=splitTitle(text); $('fTitle').value=st.title; $('fBody').value=st.body;
+  }
+  openSheet('editSheet');
+}
+$('saveBtn').onclick=()=>{
+  const date=$('fDate').value, title=$('fTitle').value.trim(), body=$('fBody').value.trim();
+  if(!date) return toast('日付を入れてください');
+  if(!body) return toast('本文が空です');
+  if(editingId){ Object.assign(entries.find(x=>x.id===editingId),{date,title,body}); }
+  else{
+    if(entries.some(x=>x.date===date) && !confirm(`${jpDate(date)}の日記はすでにあります。もう1件追加しますか？`)) return;
+    entries.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date,title,body,created:Date.now()});
+  }
+  save(); history.back(); refreshAll();
+  if(editingId && $('readSheet').classList.contains('open')) renderRead(entries.find(x=>x.id===editingId));
+  toast('保存しました');
+};
+$('delBtn').onclick=()=>{
+  if(!confirm('この日記を削除しますか？元に戻せません。')) return;
+  entries=entries.filter(x=>x.id!==editingId); save();
+  document.querySelectorAll('.sheet.open').forEach(s=>s.classList.remove('open'));
+  history.go(-2); refreshAll(); toast('削除しました');
+};
+
+/* 設定 */
+$('openSettings').onclick=()=>{ $('syncUrl').value=getSyncUrl(); openSheet('settingsSheet'); };
+$('addManual').onclick=()=>{ $('settingsSheet').classList.remove('open'); history.replaceState({},''); openEdit(null,''); };
+$('syncNow').onclick=()=>syncMail(true);
+$('syncSave').onclick=()=>{ try{ localStorage.setItem(SYNC_KEY,$('syncUrl').value.trim()); }catch(e){} history.back(); syncMail(true); };
+$('exportBtn').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(entries,null,2)],{type:'application/json'}));
+  a.download=`Logue_${ymd(new Date())}.json`; a.click();
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  try{
+    const data=JSON.parse(await f.text()); if(!Array.isArray(data)) throw 0;
+    const ids=new Set(entries.map(e=>e.id)); let n=0;
+    for(const e of data) if(e&&e.id&&e.date&&!ids.has(e.id)){ entries.push(e); n++; }
+    save(); refreshAll(); toast(`${n}件を復元しました`);
   }catch(e){ toast('ファイルを読み込めませんでした'); }
   ev.target.value='';
 };
 
-/* ---------- 共有ボタンから届いたとき ---------- */
-(function handleShare(){
-  const p = new URLSearchParams(location.search);
-  const text = [p.get('title'), p.get('text'), p.get('url')].filter(Boolean).join('\n').trim();
-  if(text){
-    history.replaceState({}, '', location.pathname);
-    openEdit(null, text);
-  }
-})();
-
-
-/* ---------- Gmailからの自動取り込み ---------- */
-const SYNC_KEY = 'convDiary.syncUrl', SEEN_KEY = 'convDiary.seenMail';
-function getSyncUrl(){ try{ return localStorage.getItem(SYNC_KEY) || ''; }catch(e){ return ''; } }
-function getSeen(){ try{ return new Set(JSON.parse(localStorage.getItem(SEEN_KEY)) || []); }catch(e){ return new Set(); } }
-function setSeen(set){ try{ localStorage.setItem(SEEN_KEY, JSON.stringify([...set])); }catch(e){} }
-let syncing = false;
+/* ================= Gmail取り込み ================= */
+let syncing=false;
 async function syncMail(manual){
-  const url = getSyncUrl();
-  if(!url){ if(manual) toast('メニュー「⋯」で取り込み用URLを設定してください'); return; }
-  if(syncing) return; syncing = true; $('syncBtn').textContent = '…';
+  const url=getSyncUrl();
+  if(!url){ if(manual) toast('設定で取り込み用URLを入れてください'); return; }
+  if(syncing) return; syncing=true;
   try{
-    const res = await fetch(url, {cache:'no-store'});
-    const data = await res.json();
+    const data=await (await fetch(url,{cache:'no-store'})).json();
     if(data.error) throw new Error(data.error);
-    const seen = getSeen(); let added = 0;
-    for(const it of (data.items || [])){
-      if(seen.has(it.id)) continue;
-      seen.add(it.id);
-      const subj = it.subject.replace('【会話日記】','').trim();
-      const text = (subj ? subj + '\n' : '') + it.body.trim();
-      let date = guessDate(text);
-      if(!date){ const d = new Date(it.sent); d.setDate(d.getDate()-1); date = ymd(d); }
-      const st = splitTitle(it.body.trim());
-      const title = subj || st.title;
-      const body = subj ? it.body.trim() : st.body;
-      entries.push({ id: 'm_' + it.id, date, title, body, created: it.sent, mailId: it.id });
+    const seen=new Set(store.get(SEEN_KEY,[])); let added=0;
+    for(const it of data.items||[]){
+      if(seen.has(it.id)) continue; seen.add(it.id);
+      const subj=it.subject.replace('【会話日記】','').trim(), raw=it.body.replace(/\r/g,'').trim();
+      let date=guessDate((subj?subj+'\n':'')+raw);
+      if(!date){ const d=new Date(it.sent); d.setDate(d.getDate()-1); date=ymd(d); }
+      const st=splitTitle(raw);
+      const titleIsDate=/^\d{4}\s*年|^\d{1,2}\s*月\s*\d{1,2}\s*日/.test(st.title);
+      entries.push({id:'m_'+it.id,date,title:subj||(titleIsDate?'':st.title),body:subj||titleIsDate?raw:st.body,created:it.sent,mailId:it.id});
       added++;
     }
-    setSeen(seen);
-    if(added){ save(); render(); toast(`${added}件の日記を取り込みました`); }
+    store.set(SEEN_KEY,[...seen]);
+    if(added){ save(); refreshAll(); toast(`${added}件の日記が届きました`); }
     else if(manual) toast('新しい日記はありません');
-  }catch(e){
-    if(manual) toast('取り込みに失敗しました。URLを確認してください');
-  }finally{ syncing = false; $('syncBtn').textContent = '更新'; }
+  }catch(e){ if(manual) toast('取り込みに失敗しました。URLを確認してください'); }
+  finally{ syncing=false; }
 }
-$('syncBtn').onclick = ()=> syncMail(true);
-$('syncUrl').value = getSyncUrl();
-$('syncSave').onclick = ()=>{
-  try{ localStorage.setItem(SYNC_KEY, $('syncUrl').value.trim()); }catch(e){}
-  history.back(); syncMail(true);
-};
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') syncMail(false); });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') syncMail(false); });
 
-render();
-syncMail(false);
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+function refreshAll(){ if(tab==='vHome') renderHome(); if(tab==='vCal') renderCal(); if(tab==='vSearch') renderSearch(); }
+
+/* ================= 起動 ================= */
+renderChips(); renderHome();
+(function handleShare(){
+  const p=new URLSearchParams(location.search);
+  const text=[p.get('title'),p.get('text'),p.get('url')].filter(Boolean).join('\n').trim();
+  if(text){ history.replaceState({},'',location.pathname); openEdit(null,text); }
+})();
+(async function boot(){
+  const t0=Date.now();
+  await Promise.race([syncMail(false), new Promise(r=>setTimeout(r,2500))]);
+  const wait=Math.max(0,1100-(Date.now()-t0));
+  setTimeout(()=>{
+    $('splash').classList.add('hide');
+    $('themeColor').setAttribute('content','#F4F8FB');
+    setTimeout(()=>$('splash').remove(),400);
+  },wait);
+})();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
