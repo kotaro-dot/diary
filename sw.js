@@ -1,4 +1,4 @@
-const CACHE = 'logue-v3';
+const CACHE = 'logue-v4';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './icons/logue-icon-48.png', './icons/logue-icon-192.png', './icons/logue-icon-512.png',

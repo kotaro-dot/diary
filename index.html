@@ -158,24 +158,34 @@ nav.tabs button.on .pill{background:var(--sky-pale)}
   padding:11px 18px;border-radius:22px;font-size:14px;opacity:0;transition:opacity .25s;z-index:60;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:.95}
 
-/* ---------- スプラッシュ ---------- */
+/* ---------- スプラッシュ（約1.5秒・1回だけ再生） ---------- */
 #splash{position:fixed;inset:0;z-index:100;background:var(--sky);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  transition:opacity .35s ease;overflow:hidden}
+  transition:opacity .3s ease;overflow:hidden}
 #splash.hide{opacity:0;pointer-events:none}
-#splash .ring{position:absolute;left:50%;top:50%;border-radius:50%;border:1px solid #fff;transform:translate(-50%,-50%)}
-#splash .r1{width:300px;height:300px;opacity:.08;margin-top:-40px}
-#splash .r2{width:460px;height:460px;opacity:.05;margin-top:-40px}
-#splash .glyph{width:168px;height:168px;position:relative;margin-top:-40px}
-#splash .name{font-family:var(--en);font-size:44px;font-weight:700;letter-spacing:-.5px;margin-top:28px;position:relative}
-#splash .copy{font-size:15px;font-weight:500;letter-spacing:.12em;margin-top:10px;position:relative}
-#splash .load{position:absolute;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;font-size:13px}
+#splash .center{display:flex;flex-direction:column;align-items:center;gap:28px}
+#splash .text{display:flex;flex-direction:column;align-items:center;gap:10px}
+#splash .word{font-family:var(--en);font-size:44px;font-weight:700;letter-spacing:-.5px;line-height:1}
+#splash .tagline{font-size:15px;font-weight:500;letter-spacing:.12em}
+#splash .loader{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px;font-size:13px}
 #splash .dots{display:flex;gap:8px}
-#splash .dots i{width:8px;height:8px;border-radius:4px;background:#fff;animation:pulse 1.2s infinite ease-in-out}
-#splash .dots i:nth-child(1){opacity:1}
-#splash .dots i:nth-child(2){opacity:.55;animation-delay:.2s}
-#splash .dots i:nth-child(3){opacity:.3;animation-delay:.4s}
-@keyframes pulse{50%{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){#splash .dots i{animation:none}}
+#splash .dots span{width:8px;height:8px;border-radius:4px;background:#fff}
+#splash .dots span:nth-child(2){opacity:.55}
+#splash .dots span:nth-child(3){opacity:.3}
+#splash .bubble{transform-box:fill-box;transform-origin:30% 90%;animation:sp-bubble 1.5s cubic-bezier(.2,.8,.2,1) both}
+#splash .fold{transform-box:fill-box;transform-origin:50% 50%;animation:sp-fold 1.5s cubic-bezier(.4,0,.2,1) both}
+#splash .l1{transform-box:fill-box;transform-origin:0 50%;animation:sp-l1 1.5s cubic-bezier(.2,.8,.2,1) both}
+#splash .l2{transform-box:fill-box;transform-origin:0 50%;animation:sp-l2 1.5s cubic-bezier(.2,.8,.2,1) both}
+#splash .word{animation:sp-word 1.5s cubic-bezier(.2,.8,.2,1) both}
+#splash .tagline{animation:sp-tag 1.5s cubic-bezier(.2,.8,.2,1) both}
+#splash .loader{animation:sp-load 1.8s ease-out both}
+@keyframes sp-bubble{0%{opacity:0;transform:scale(.86)}27%{opacity:1;transform:scale(1.03)}36%,100%{opacity:1;transform:scale(1)}}
+@keyframes sp-fold{0%,23%{transform:rotate3d(1,1,0,180deg);fill:#FFFFFF}32%{fill:#FFFFFF}33%{fill:#2BC4A4}43%,100%{transform:rotate3d(1,1,0,0deg);fill:#2BC4A4}}
+@keyframes sp-l1{0%,43%{transform:scaleX(0)}67%,100%{transform:scaleX(1)}}
+@keyframes sp-l2{0%,53%{transform:scaleX(0)}73%,100%{transform:scaleX(1)}}
+@keyframes sp-word{0%,67%{opacity:0;transform:translateY(14px)}93%,100%{opacity:1;transform:translateY(0)}}
+@keyframes sp-tag{0%,77%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes sp-load{0%,78%{opacity:0}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -202,11 +212,18 @@ nav.tabs button.on .pill{background:var(--sky-pale)}
 
 <!-- スプラッシュ -->
 <div id="splash" role="status" aria-label="Logue 起動中">
-  <div class="ring r2"></div><div class="ring r1"></div>
-  <img class="glyph" src="icons/logue-splash-glyph.svg" alt="">
-  <div class="name">Logue</div>
-  <div class="copy">会話が、日記になる。</div>
-  <div class="load"><div class="dots"><i></i><i></i><i></i></div>今日の日記を読み込んでいます</div>
+  <div class="center">
+    <svg width="168" height="168" viewBox="96 112 320 320" aria-hidden="true">
+      <g class="bubble">
+        <path d="M160 128H336L400 192V304Q400 352 352 352H216L150 404L158 351Q112 346 112 304V176Q112 128 160 128Z" fill="#FFFFFF"/>
+        <path class="fold" d="M336 128V192H400Z" fill="#2BC4A4"/>
+        <rect class="l1" x="164" y="214" width="150" height="26" rx="13" fill="#1677B3"/>
+        <rect class="l2" x="164" y="266" width="96" height="26" rx="13" fill="#2BC4A4"/>
+      </g>
+    </svg>
+    <div class="text"><span class="word">Logue</span><span class="tagline">会話が、日記になる。</span></div>
+  </div>
+  <div class="loader"><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><span>今日の日記を読み込んでいます</span></div>
 </div>
 
 <!-- 日記（ホーム） -->
@@ -649,8 +666,10 @@ renderChips(); renderHome();
 })();
 (async function boot(){
   const t0=Date.now();
-  await Promise.race([syncMail(false), new Promise(r=>setTimeout(r,2500))]);
-  const wait=Math.max(0,1100-(Date.now()-t0));
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const minShow=reduce?600:1800;          // アニメーションは最後まで見せる
+  await Promise.race([syncMail(false), new Promise(r=>setTimeout(r,minShow))]); // 取り込みは裏で続く
+  const wait=Math.max(0,minShow-(Date.now()-t0));
   setTimeout(()=>{
     $('splash').classList.add('hide');
     $('themeColor').setAttribute('content','#F4F8FB');
