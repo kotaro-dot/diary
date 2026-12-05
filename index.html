@@ -748,6 +748,16 @@ $('importFile').onchange=async ev=>{
 };
 
 /* ================= Gmail取り込み ================= */
+/* 自動で届いた日記は「1日1件」。同じ日付が複数あれば、いちばん新しく届いたものだけ残す */
+function dedupeMail(){
+  const keep={};
+  for(const e of entries) if(e.mailId && (!keep[e.date] || e.created>keep[e.date].created)) keep[e.date]=e;
+  const before=entries.length;
+  entries=entries.filter(e=>!e.mailId || keep[e.date]===e);
+  if(entries.length!==before){ save(); return true; }
+  return false;
+}
+
 let syncing=false;
 async function syncMail(manual){
   const url=getSyncUrl();
@@ -767,7 +777,7 @@ async function syncMail(manual){
       added++;
     }
     store.set(SEEN_KEY,[...seen]);
-    if(added){ save(); refreshAll(); toast(`${added}件の日記が届きました`); }
+    if(added){ save(); dedupeMail(); refreshAll(); toast(`${added}件の日記が届きました`); }
     else if(manual) toast('新しい日記はありません');
   }catch(e){ if(manual) toast('取り込みに失敗しました。URLを確認してください'); }
   finally{ syncing=false; }
@@ -776,6 +786,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 
 
 /* ================= 起動 ================= */
+dedupeMail();
 renderChips(); renderHome();
 (function handleShare(){
   const p=new URLSearchParams(location.search);
